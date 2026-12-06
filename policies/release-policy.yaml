@@ -1,0 +1,9 @@
+release:
+  require_pr_approval: true
+  require_unit_tests: true
+  require_security_checks: true
+  require_integration_tests: true
+  require_technical_approval: true
+  require_business_approval: true
+  require_change_approval: true
+  allow_ai_to_approve_production: false
