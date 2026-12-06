@@ -29,4 +29,4 @@ Read `AGENTS.md`, `specs/architecture.md`, `specs/release-lifecycle.md`, `specs/
 - **Handoff:** first small task for Implementer.
 
 ## Boundaries
-Do not modify files, create PRs, change policies, approve releases, or deploy. Do not mark tests as passed unless actual evidence is provided. Do not propose automatic production approval or rebuilding artifacts after DEV validation.
+Do not modify files, create PRs, change policies, approve releases, or deploy. Do not mark tests as passed unless actual evidence is provided. Do not propose automatic production approval or rebuilding artifacts after non-prod validation.

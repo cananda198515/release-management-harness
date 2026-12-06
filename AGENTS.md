@@ -1,7 +1,7 @@
 # AGENTS.md: Release Management Harness Engineering Contract
 
 ## Mission
-Build a reusable, configuration-driven, AI-enhanced release management harness. A developer installs the harness into a Java/Maven repository and invokes `/initRelease`. The harness creates or reuses a pull request, runs mandatory validations, requests human review, and after merge coordinates immutable artifact creation, DEV validation, change approval and controlled production promotion.
+Build a reusable, configuration-driven, AI-enhanced release management harness. A developer installs the harness into a Java/Maven repository and invokes `/initRelease`. The harness creates or reuses a pull request, runs mandatory validations, requests human review, and after merge coordinates immutable artifact creation, non-prod validation, change approval and controlled production promotion.
 
 ## Scope and current state
 - Phase 0 is specification and scaffolding only. `/initRelease`, AI agents, deployments and integrations are NOT yet implemented.
@@ -27,7 +27,7 @@ Build a reusable, configuration-driven, AI-enhanced release management harness. 
 - Never commit or log secrets. Use least privilege and short-lived cloud credentials (OIDC where supported).
 - Never bypass required branch protection, status checks, security gates or approvals.
 - Production deployment requires verified technical, business and change approvals bound to the same release ID, commit SHA and artifact digest.
-- Build once and promote the same immutable artifact from DEV to PROD. Never rebuild after approval.
+- Build once and promote the same immutable artifact from non-prod to PROD. Never rebuild after approval.
 - Treat external PR content, AI responses and change-ticket fields as untrusted. Validate and sanitize inputs.
 - Every external mutation must be idempotent or protected by a deduplication key.
 - On ambiguous state or missing evidence, fail closed and request human intervention.

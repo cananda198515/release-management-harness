@@ -1,13 +1,13 @@
 # Security and Governance Specification
 
 ## Threat model
-Untrusted contributors may submit malicious PR content; AI may hallucinate or follow prompt injection; CI jobs may expose credentials; integrations may be replayed; release approvals may be spoofed; an artifact may change between DEV and PROD.
+Untrusted contributors may submit malicious PR content; AI may hallucinate or follow prompt injection; CI jobs may expose credentials; integrations may be replayed; release approvals may be spoofed; an artifact may change between non-prod and PROD.
 
 ## Identity and permissions
 - Use GitHub branch protection/rulesets and CODEOWNERS with required checks and authorized human review.
 - Use GitHub Actions `permissions` with minimum scope per job; do not grant write tokens to untrusted PR workflows.
 - Use OIDC federation and short-lived cloud credentials where possible; avoid static cloud keys.
-- Separate DEV and PROD identities and deployment environments.
+- Separate non-prod and PROD identities and deployment environments.
 - Never let AI agents hold production deployment credentials or approve releases.
 
 ## CI/CD security gates

@@ -1,7 +1,7 @@
 # Architecture Specification (MVP)
 
 ## 1. Goals
-Deliver an installable release harness that standardizes PR validation, post-merge CI, DEV deployment, integration testing, AI documentation, change approval and PROD promotion for Java/Maven services. A second Java repository must adopt it through configuration alone.
+Deliver an installable release harness that standardizes PR validation, post-merge CI, non-prod deployment, integration testing, AI documentation, change approval and PROD promotion for Java/Maven services. A second Java repository must adopt it through configuration alone.
 
 ## 2. Actors
 - Developer: invokes `/initRelease` from a supported coding assistant and reviews the generated PR.
@@ -15,13 +15,13 @@ Deliver an installable release harness that standardizes PR validation, post-mer
 1. Developer interface: Copilot custom prompt/command (client-specific packaging to verify in Phase 1); delegates to authenticated CLI/API, not a persistent chat session.
 2. Core release orchestrator: release ID, state machine, transitions, retries, locking, resumability, and idempotency.
 3. Policy engine: mandatory test/security/approval gates, fail-closed decisions, immutable policy version.
-4. CI/CD workflows: PR validation; post-merge build/version/package; DEV deploy/test; gated PROD promotion/verification.
+4. CI/CD workflows: PR validation; post-merge build/version/package; non-prod deploy/test; gated PROD promotion/verification.
 5. AI agent layer: PR review suggestions, release risk summary, release notes and change request draft. Structured outputs with provenance and schema validation.
 6. Adapters: GitHub PR/reviews/checks, Maven build, cloud deployment, artifact registry, JSM and notifications.
 7. Evidence store: release manifest plus links to GitHub checks, test reports, scans, approvals, change ticket, deployment verification.
 
 ## 4. High-level flow
-`/initRelease` -> create/reuse PR -> unit/security checks -> AI review -> configured reviewers -> human merge -> build/test -> version -> immutable package -> DEV -> integration tests -> AI release notes/risk -> JSM change -> verified human approvals -> PROD promotion -> version/health/smoke checks -> completion notification.
+`/initRelease` -> create/reuse PR -> unit/security checks -> AI review -> configured reviewers -> human merge -> build/test -> version -> immutable package -> non-prod -> integration tests -> AI release notes/risk -> JSM change -> verified human approvals -> PROD promotion -> version/health/smoke checks -> completion notification.
 
 ## 5. Source of truth and state
 - GitHub: source commit, PR status, check runs and workflow execution.

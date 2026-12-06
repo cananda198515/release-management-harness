@@ -21,7 +21,7 @@ Before coding, read `AGENTS.md`, `specs/architecture.md`, `specs/release-lifecyc
 ## Invariants
 - AI agents may recommend, never authorize a release.
 - Required PR checks and authenticated human approvals must not be bypassed.
-- DEV and PROD must use the same immutable artifact digest.
+- Non-prod and PROD must use the same immutable artifact digest.
 - External operations must be idempotent; use release IDs and deduplication keys.
 - Never commit secrets, use broad permissions unnecessarily, or expose credentials to untrusted PR workflows.
 - Fail closed on missing approval, ambiguous state, invalid evidence or digest mismatch.

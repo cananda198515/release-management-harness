@@ -7,7 +7,7 @@ REQUIRED_TRUE = (
     "require_pr_approval", "require_unit_tests", "require_security_checks",
     "require_integration_tests", "require_technical_approval",
     "require_business_approval", "require_change_approval",
-    "require_immutable_artifact", "require_dev_prod_digest_match",
+    "require_immutable_artifact", "require_non_prod_prod_digest_match",
     "fail_closed_on_missing_evidence",
 )
 REQUIRED_FALSE = ("allow_ai_to_approve_production",)

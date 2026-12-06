@@ -22,10 +22,10 @@
 - [ ] AI review suggestions are advisory and traceable.
 - [ ] Required human reviewers are requested and approve before merge.
 
-## Phase 3: DEV release
+## Phase 3: Non-prod release
 - [ ] Merge to main triggers deterministic build and tests.
 - [ ] Version is unique; artifact is immutable and digest recorded.
-- [ ] DEV deployment uses the recorded artifact.
+- [ ] Non-prod deployment uses the recorded artifact.
 - [ ] Health and version verification succeed.
 
 ## Phase 4: Integration and AI documentation
@@ -40,7 +40,7 @@
 - [ ] Long-running approvals survive workflow expiration and resume safely.
 
 ## Phase 6: PROD and completion
-- [ ] Approved DEV artifact digest is promoted unchanged to PROD.
+- [ ] Approved non-prod artifact digest is promoted unchanged to PROD.
 - [ ] Version, health and smoke checks verify production deployment.
 - [ ] Failed verification invokes documented rollback/escalation.
 - [ ] Release manager receives evidence-backed final status.

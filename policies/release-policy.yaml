@@ -9,7 +9,7 @@ release:
   require_change_approval: true
   allow_ai_to_approve_production: false
   require_immutable_artifact: true
-  require_dev_prod_digest_match: true
+  require_non_prod_prod_digest_match: true
   fail_closed_on_missing_evidence: true
   minimum_human_pr_approvals: 1
   blocked_security_severities:

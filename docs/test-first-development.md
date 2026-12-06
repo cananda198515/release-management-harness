@@ -23,7 +23,7 @@ python -m unittest discover -s tests -v
 - Require the `Tests and release policy` status check after the first successful CI run.
 - Prevent force pushes and deletion of the protected branch.
 - Restrict bypass privileges to authorized administrators and audit exceptions.
-- For future phases, separately configure DEV/PROD environments and deployment protection rules.
+- For future phases, separately configure non-prod/PROD environments and deployment protection rules.
 
 The YAML policy is a **declarative contract**. The validator detects weakened policy files; it does not yet enforce GitHub branch rules or production authorization. Runtime policy enforcement is a later phase.
 

@@ -12,7 +12,7 @@ Read `AGENTS.md`, `specs/architecture.md`, `specs/release-lifecycle.md`, `specs/
 
 ## Review priorities (highest first)
 1. **Production safety:** no bypass of required technical, business or change approvals; approvals bound to release ID, SHA and artifact digest.
-2. **Artifact integrity:** build once, immutable artifact, DEV-to-PROD digest equality, no production rebuild.
+2. **Artifact integrity:** build once, immutable artifact, non-prod-to-PROD digest equality, no production rebuild.
 3. **Secrets and permissions:** least-privilege workflow tokens, safe untrusted PR execution, no secrets in logs, OIDC where possible.
 4. **Correctness:** state transitions, error handling, race conditions, retries, idempotent PR/ticket/version operations.
 5. **Test quality:** actual coverage of happy path, failure modes, stale approval, duplicate events and rollback/escalation.
