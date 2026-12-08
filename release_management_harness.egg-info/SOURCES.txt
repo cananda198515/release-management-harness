@@ -3,6 +3,7 @@ pyproject.toml
 harness_core/__init__.py
 harness_core/cli.py
 harness_core/config.py
+harness_core/preflight.py
 harness_core/providers.py
 harness_core/templates/java-maven/.github/workflows/harness-pr-validation.yml
 harness_core/templates/java-maven/.release-harness/config.yaml
@@ -14,5 +15,6 @@ release_management_harness.egg-info/requires.txt
 release_management_harness.egg-info/top_level.txt
 tests/test_config.py
 tests/test_install.py
+tests/test_preflight.py
 tests/test_release_policy.py
 tests/test_scaffold.py

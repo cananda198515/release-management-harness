@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil
 import sys
 from .config import ConfigurationError, load_config
+from .preflight import validate_preflight
 from . import __version__
 
 TEMPLATE_ROOT = Path(__file__).resolve().parent / "templates" / "java-maven"
@@ -37,11 +38,19 @@ def main(argv=None):
     init.add_argument('--target', required=True)
     check = sub.add_parser('validate', help='Validate project configuration')
     check.add_argument('--config', required=True)
+    pre = sub.add_parser("preflight", help="Read-only repository, branch, access and deployment validation")
+    pre.add_argument("--target", required=True)
+    pre.add_argument("--config", help="Config path (defaults to target/.release-harness/config.yaml)")
     args = parser.parse_args(argv)
     try:
         if args.command == 'install':
             count = install(Path(args.target))
             print(f'Installed {count} starter files. Edit .release-harness/config.yaml and run validate.')
+        elif args.command == "preflight":
+            target = Path(args.target).resolve()
+            config = Path(args.config) if args.config else target / ".release-harness/config.yaml"
+            result = validate_preflight(target, config)
+            print(f"Preflight passed: {result.repository} [{result.branch} -> {result.target_branch}], permission={result.permission}, provider={result.deployment_provider}")
         else:
             load_config(args.config)
             print('Configuration valid')
