@@ -1,0 +1,19 @@
+schema_version: 1
+project:
+  name: replace-with-service-name
+  language: java
+  build_tool: maven
+release:
+  target_branch: main
+  versioning: semver
+review:
+  reviewers:
+    - replace-with-github-reviewer
+deployment:
+  provider: gcp-cloud-run
+  dev_service: replace-with-dev-service
+  prod_service: replace-with-prod-service
+approvals:
+  technical: required
+  business: required
+  change: required

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "release-management-harness"
+version = "0.1.0"
+description = "Reusable, policy-aware release harness bootstrap for Java Maven repositories"
+requires-python = ">=3.10"
+dependencies = ["PyYAML>=6.0,<7"]
+
+[project.scripts]
+release-harness = "harness_core.cli:main"
+
+[tool.setuptools]
+packages = ["harness_core"]
+
+[tool.setuptools.package-data]
+harness_core = ["templates/java-maven/.github/workflows/*.yml", "templates/java-maven/.release-harness/*.yaml"]

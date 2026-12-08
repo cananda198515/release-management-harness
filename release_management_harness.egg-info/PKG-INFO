@@ -1,0 +1,6 @@
+Metadata-Version: 2.4
+Name: release-management-harness
+Version: 0.1.0
+Summary: Reusable, policy-aware release harness bootstrap for Java Maven repositories
+Requires-Python: >=3.10
+Requires-Dist: PyYAML<7,>=6.0

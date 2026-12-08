@@ -1,0 +1,12 @@
+# Phase 1 placeholder: no PR automation or security scan is claimed.
+# Actual PR validation workflow will be implemented and tested in Phase 2.
+name: Harness template installed
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'Harness installed. PR quality gates are not configured yet.'
