@@ -11,6 +11,7 @@ dependencies = ["PyYAML>=6.0,<7"]
 
 [project.scripts]
 release-harness = "harness_core.cli:main"
+init-release = "harness_core.init_release_cli:main"
 
 [tool.setuptools]
 packages = ["harness_core"]

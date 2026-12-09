@@ -1,2 +1,3 @@
 [console_scripts]
+init-release = harness_core.init_release_cli:main
 release-harness = harness_core.cli:main

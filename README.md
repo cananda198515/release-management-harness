@@ -1,32 +1,22 @@
-# Release Management Harness
+# Phase 1: Idempotency and actionable error handling patch
 
-Reusable AI-native release automation harness. Phase 0 scaffold only; no deployment is enabled.
+Replace `harness_core/init_release.py` in your existing release-management-harness repository with this file. Add `tests/test_idempotency.py` to your existing tests. Retain the existing CLI, configuration validator and prompt file.
 
-## Local setup
+## What changes
+- Repeated `init-release --target ../user-service --execute` finds the existing open PR rather than creating another.
+- If PR creation fails after GitHub actually created it, the harness performs one read-only lookup and reuses the discovered PR.
+- An existing PR without a release ID is reported as `existing-unlinked`; no automatic modification.
+- Conflicting release IDs fail closed with an actionable next step.
+- Errors carry stable codes (`BRANCH_NOT_SYNCED`, `WORKTREE_DIRTY`, `PERMISSION_DENIED`, `PR_CREATE_UNCERTAIN`, etc.) and remediation text.
 
-1. Install Git, VS Code, GitHub CLI (`gh`) and the GitHub Copilot Chat extension.
-2. Extract this project and open the `release-management-harness` folder in VS Code.
-3. Sign in to GitHub Copilot in VS Code, and trust this workspace.
-4. In a terminal, run:
-
-```bash
-git init -b main
-git add .
-git commit -m "chore: initialize release harness foundation"
-gh auth login
-gh repo create release-management-harness --private --source=. --remote=origin --push
-```
-
-If Git requests your identity, set `git config --global user.name "Your Name"` and `git config --global user.email "you@example.com"` using your real details, then retry the commit.
-
-## Phase 0 validation
-
+## Run tests
 ```bash
 python -m unittest discover -s tests -v
+init-release --target ../user-service          # dry run
+init-release --target ../user-service --execute # explicit PR creation
 ```
 
-Expected: tests pass. GitHub Actions also runs these checks on PRs and pushes.
-
-## Next phase
-
-Implement the installable harness template and `/initRelease` interface. Never automatically merge or deploy to production without required human authorization.
+## Limitations
+- This prevents ordinary duplicate creation and handles a lost create response, but cannot guarantee atomic exactly-once creation under simultaneous independent executions. GitHub is the authority; inspect ambiguous outcomes.
+- Correlation ID is stable per repository/base/feature branch, not per new release attempt if a branch name is reused.
+- This does not create change tickets or deploy, and live GitHub behavior has not been verified here.
