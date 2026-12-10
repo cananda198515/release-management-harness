@@ -1,0 +1,92 @@
+name: Reusable Java PR Validation
+on:
+  workflow_call:
+    inputs:
+      java-version:
+        description: Java version used by the application
+        required: false
+        type: string
+        default: '21'
+permissions:
+  contents: read
+jobs:
+  unit-tests:
+    name: Compile and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.java-version }}
+          cache: maven
+      - name: Run only Surefire unit-test phase
+        run: mvn -B --no-transfer-progress clean test -Dtest='Test*,*Test,*Tests,*TestCase' -DfailIfNoTests=true
+      - name: Publish unit-test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: target/surefire-reports/
+          if-no-files-found: ignore
+          retention-days: 14
+  static-analysis:
+    name: SpotBugs static analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.java-version }}
+          cache: maven
+      - name: Compile for SpotBugs without executing tests
+        run: mvn -B --no-transfer-progress -DskipTests package
+      - name: Check SpotBugs findings
+        run: mvn -B --no-transfer-progress com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0:check
+  dependency-scan:
+    name: Dependency vulnerability scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.java-version }}
+          cache: maven
+      - name: OWASP Dependency-Check (CVSS 7+ blocks)
+        run: >-
+          mvn -B --no-transfer-progress
+          org.owasp:dependency-check-maven:13.0.0:check
+          -DfailBuildOnCVSS=7 -DfailOnError=true -Dformat=HTML
+      - name: Publish dependency report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-check-report
+          path: target/dependency-check-report.html
+          if-no-files-found: ignore
+          retention-days: 14
+  secret-scan:
+    name: Gitleaks secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
