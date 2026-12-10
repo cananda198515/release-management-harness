@@ -51,31 +51,24 @@ jobs:
       - name: Check SpotBugs findings
         run: mvn -B --no-transfer-progress com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0:check
   dependency-scan:
-    name: Dependency vulnerability scan
+    name: Trivy Dependency Scan
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout application
+              uses: actions/checkout@v4
+              with:
+                persist-credentials: false
+      - name: Run Trivy vulnerability scan
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
-          persist-credentials: false
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: ${{ inputs.java-version }}
-          cache: maven
-      - name: OWASP Dependency-Check (CVSS 7+ blocks)
-        run: >-
-          mvn -B --no-transfer-progress
-          org.owasp:dependency-check-maven:13.0.0:check
-          -DfailBuildOnCVSS=7 -DfailOnError=true -Dformat=HTML
-      - name: Publish dependency report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: dependency-check-report
-          path: target/dependency-check-report.html
-          if-no-files-found: ignore
-          retention-days: 14
+          scan-type: 'fs'
+          scan-ref: '.'
+          scanners: 'vuln'
+          severity: 'HIGH,CRITICAL'
+          exit-code: '1'
+          format: 'table'
+          cache: 'true'
   secret-scan:
     name: Gitleaks secret scan
     runs-on: ubuntu-latest
