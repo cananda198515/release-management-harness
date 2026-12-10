@@ -2,9 +2,9 @@ from pathlib import Path
 import unittest
 import yaml
 
-ROOT=Path(__file__).resolve().parents[2]
-HARNESS=ROOT/'harness-repository/.github/workflows/reusable-pr-validation.yml'
-CALLER=ROOT/'user-service/.github/workflows/pr-validation.yml'
+ROOT=Path(__file__).resolve().parents[1]
+HARNESS=ROOT/'.github/workflows/reusable-pr-validation.yml'
+CALLER=ROOT/'harness_core/templates/java-maven/.github/workflows/pr-validation.yml'
 
 class WorkflowContractTests(unittest.TestCase):
     @classmethod

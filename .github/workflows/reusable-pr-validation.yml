@@ -3,7 +3,6 @@ on:
   workflow_call:
     inputs:
       java-version:
-        description: Java version used by the application
         required: false
         type: string
         default: '21'
@@ -13,7 +12,8 @@ jobs:
   unit-tests:
     name: Compile and unit tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,20 +23,13 @@ jobs:
           distribution: temurin
           java-version: ${{ inputs.java-version }}
           cache: maven
-      - name: Run only Surefire unit-test phase
+      - name: Run unit tests
         run: mvn -B --no-transfer-progress clean test -Dtest='Test*,*Test,*Tests,*TestCase' -DfailIfNoTests=true
-      - name: Publish unit-test reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: unit-test-reports
-          path: target/surefire-reports/
-          if-no-files-found: ignore
-          retention-days: 14
   static-analysis:
     name: SpotBugs static analysis
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,40 +39,39 @@ jobs:
           distribution: temurin
           java-version: ${{ inputs.java-version }}
           cache: maven
-      - name: Compile for SpotBugs without executing tests
-        run: mvn -B --no-transfer-progress -DskipTests package
-      - name: Check SpotBugs findings
-        run: mvn -B --no-transfer-progress com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0:check
+      - run: mvn -B --no-transfer-progress -DskipTests package
+      - run: mvn -B --no-transfer-progress com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0:check
   dependency-scan:
-    name: Trivy Dependency Scan
+    name: Trivy dependency scan
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    permissions:
+      contents: read
     steps:
-      - name: Checkout application
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Run Trivy vulnerability scan
+      - name: Scan dependencies
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          scan-type: 'fs'
-          scan-ref: '.'
-          scanners: 'vuln'
-          severity: 'HIGH,CRITICAL'
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: HIGH,CRITICAL
           exit-code: '1'
-          format: 'table'
+          format: table
           cache: 'true'
   secret-scan:
     name: Gitleaks secret scan
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Gitleaks
+      - name: Scan PR commits
         uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
