@@ -1,53 +1,32 @@
-# PR validation permissions and installer update
+# Harness-managed automatic Copilot code review (Option B)
 
-This is an additive patch for `release-management-harness`. Copy the `.github/`, `harness_core/`, and `tests/` directories into the existing harness repository. It does **not** modify GitHub repositories remotely.
+The earlier patch supported read-only plan/verify, **not apply**. This patch adds GitHub API creation/update for a dedicated Copilot review ruleset, plus safe instruction installation. It is an additive patch to your existing `release-management-harness` package; it does not replace your PR quality gate.
 
-## What changes
-- The reusable PR validation workflow grants `pull-requests: read` only to the Gitleaks job.
-- The consuming Java project's caller template grants `contents: read` and `pull-requests: read` automatically.
-- The caller is lightweight and delegates to the harness workflow.
-- `installer_workflow.py` provides idempotent installation of the caller without overwriting custom workflows.
+## Install into harness
+Copy `harness_core/copilot_review_setup.py`, `templates/.github/copilot-instructions.md`, and `tests/test_copilot_setup.py` into the corresponding locations of the harness repository.
 
-## Wire the installer into the existing CLI
-In `harness_core/cli.py`, import:
+## PowerShell commands (run in harness repository)
+Replace OWNER with the real owner of the consuming repo:
 
-```python
-from .installer_workflow import install_pr_caller
+```powershell
+python -m harness_core.copilot_review_setup install-instructions --target ../user-service
+python -m harness_core.copilot_review_setup plan --repo OWNER/user-service
+python -m harness_core.copilot_review_setup verify --repo OWNER/user-service
+python -m harness_core.copilot_review_setup apply --repo OWNER/user-service --confirm
+python -m harness_core.copilot_review_setup verify --repo OWNER/user-service
 ```
 
-After the existing `install(target)` function has installed the base template, call:
+`plan` is offline. `verify` is read-only. `apply --confirm` creates or updates only `release-harness-copilot-review`, with `copilot_code_review`, `review_on_push: true`, `review_draft_pull_requests: false`. It never modifies `release-harness-pr-quality-gate`. A second apply should return `unchanged`. Existing customized instructions or unexpected rules are never overwritten silently.
 
-```python
-status = install_pr_caller(target)
-print(f'PR caller: {status}')
-```
+## Permissions and availability
+`gh auth status` must show an authorized account with repository administration rights. The repository must support rulesets and Copilot code review; API errors are surfaced without claiming success. The GitHub account or organization must have eligible Copilot entitlement/credits. Enabling a ruleset does not create a Copilot license.
 
-**Important:** The original Phase 1 template may still contain `.github/workflows/harness-pr-validation.yml` (a manual-only placeholder). Remove that placeholder from the installer template in a separate reviewed change; do not delete existing user workflows without approval. The new PR caller is `.github/workflows/pr-validation.yml`.
+## Installer integration
+In the existing `release-harness install` implementation, call `install_instructions(target)` after the base files are installed. Do not automatically call `apply` during ordinary developer installation: that changes repository administration settings. Instead, expose the separate admin-approved command or run it from an authorized provisioning pipeline.
 
-Alternatively, test the new installer directly:
-
-```bash
-python -c "from harness_core.installer_workflow import install_pr_caller; print(install_pr_caller('../user-service'))"
-```
-
-If `user-service` already has `pr-validation.yml`, the installer deliberately stops rather than overwriting it. Compare and update that existing file manually once; future fresh installations use the template.
-
-## Validate
-```bash
+## Validation
+```powershell
 python -m unittest discover -s tests -v
 ```
 
-## Publish order
-1. Commit and push `.github/workflows/reusable-pr-validation.yml` in `release-management-harness`.
-2. Ensure the harness repository permits reusable workflow access from consuming repositories.
-3. For a **new** Maven repository, run `install_pr_caller(target)` as part of the harness install command.
-4. Commit and push the generated caller to the application repository; open or update its PR.
-5. Inspect the Gitleaks job. GitHub automatically supplies `GITHUB_TOKEN` to the calling workflow; no personal access token is required.
-
-## Limitations and security notes
-- `@main` is for MVP testing. Replace with an immutable, reviewed commit SHA for stable adoption. A versioned installer should accept an approved ref rather than hard-code it.
-- Workflow YAML grants permissions but cannot override GitHub organization/repository policy restrictions.
-- The installer does not change repository settings, bypass approvals, or create secrets.
-- No Gitleaks license is included. If the repository ownership requires licensing, configure and pass the secret explicitly.
-- Pin external actions to reviewed immutable SHAs before production use.
-- These tests validate YAML structure and installer behavior, not live GitHub Actions execution.
+These are mocked tests. The patch has not been applied to GitHub or verified against a live repository. Open a new PR or push a new commit after activation and confirm Copilot review appears. Keep human approval mandatory, and disable counting Copilot approvals toward merge requirements if your policy requires an independent human approver.
